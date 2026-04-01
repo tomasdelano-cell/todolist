@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Mis tareas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #F4F1EA;
+      --surface: #FDFCF9;
+      --border: #E2DDD3;
+      --text: #1C1917;
+      --muted: #78716C;
+      --todo-accent: #C084FC;
+      --prog-accent: #FB923C;
+      --done-accent: #34D399;
+      --radius: 12px;
+    }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 40px 24px;
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    h1 {
+      font-family: 'Syne', sans-serif;
+      font-size: 30px;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      margin-bottom: 6px;
+    }
+
+    .subtitle {
+      font-size: 14px;
+      color: var(--muted);
+      margin-bottom: 28px;
+    }
+
+    .add-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 28px;
+    }
+
+    .add-row input {
+      flex: 1;
+      padding: 11px 16px;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      background: var(--surface);
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    .add-row input:focus { border-color: #A78BFA; }
+
+    .add-row button {
+      padding: 11px 20px;
+      background: var(--text);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-family: 'Syne', sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.15s;
+      white-space: nowrap;
+    }
+    .add-row button:hover { opacity: 0.75; }
+
+    .board {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 16px;
+    }
+
+    @media (max-width: 600px) {
+      .board { grid-template-columns: 1fr; }
+    }
+
+    .col {
+      background: var(--surface);
+      border-radius: var(--radius);
+      border: 1.5px solid var(--border);
+      padding: 16px;
+      min-height: 280px;
+    }
+
+    #col-todo { border-top: 3px solid var(--todo-accent); }
+    #col-prog { border-top: 3px solid var(--prog-accent); }
+    #col-done { border-top: 3px solid var(--done-accent); }
+
+    .col-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .col-dot {
+      width: 9px; height: 9px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    #dot-todo { background: var(--todo-accent); }
+    #dot-prog { background: var(--prog-accent); }
+    #dot-done { background: var(--done-accent); }
+
+    .col-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.3px;
+    }
+
+    .col-count {
+      margin-left: auto;
+      font-size: 11px;
+      color: var(--muted);
+      background: var(--bg);
+      border-radius: 20px;
+      padding: 2px 8px;
+    }
+
+    .card {
+      background: var(--bg);
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      font-size: 13px;
+      line-height: 1.4;
+      animation: fadeIn 0.2s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .card-actions {
+      display: flex;
+      gap: 4px;
+      margin-top: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn-move {
+      font-size: 11px;
+      padding: 3px 9px;
+      border-radius: 20px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      cursor: pointer;
+      font-family: 'DM Sans', sans-serif;
+      transition: all 0.15s;
+    }
+    .btn-move:hover { border-color: #A78BFA; color: var(--text); }
+
+    .btn-del {
+      margin-left: auto;
+      font-size: 11px;
+      padding: 3px 9px;
+      border-radius: 20px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      font-family: 'DM Sans', sans-serif;
+      transition: all 0.15s;
+    }
+    .btn-del:hover { color: #EF4444; background: #FEF2F2; }
+
+    .empty {
+      text-align: center;
+      color: var(--muted);
+      font-size: 12px;
+      padding: 32px 0;
+      opacity: 0.6;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Mis tareas</h1>
+  <p class="subtitle">Los datos se guardan automáticamente en tu navegador.</p>
+
+  <div class="add-row">
+    <input id="new-task" type="text" placeholder="Nueva tarea..." maxlength="120"/>
+    <button onclick="addTask()">+ Añadir</button>
+  </div>
+
+  <div class="board">
+    <div class="col" id="col-todo">
+      <div class="col-header">
+        <span class="col-dot" id="dot-todo"></span>
+        <span class="col-title">Por hacer</span>
+        <span class="col-count" id="count-todo">0</span>
+      </div>
+      <div id="list-todo"></div>
+    </div>
+    <div class="col" id="col-prog">
+      <div class="col-header">
+        <span class="col-dot" id="dot-prog"></span>
+        <span class="col-title">En progreso</span>
+        <span class="col-count" id="count-prog">0</span>
+      </div>
+      <div id="list-prog"></div>
+    </div>
+    <div class="col" id="col-done">
+      <div class="col-header">
+        <span class="col-dot" id="dot-done"></span>
+        <span class="col-title">Hecho</span>
+        <span class="col-count" id="count-done">0</span>
+      </div>
+      <div id="list-done"></div>
+    </div>
+  </div>
+
+  <script>
+    const COLS  = ['todo', 'prog', 'done'];
+    const LABELS = { todo: 'Por hacer', prog: 'En progreso', done: 'Hecho' };
+    const NEXT   = { todo: 'prog', prog: 'done' };
+    const PREV   = { prog: 'todo', done: 'prog' };
+
+    function load() {
+      try { return JSON.parse(localStorage.getItem('tasks_v1')) || []; }
+      catch { return []; }
+    }
+
+    function save(tasks) {
+      localStorage.setItem('tasks_v1', JSON.stringify(tasks));
+    }
+
+    function render() {
+      const tasks = load();
+      COLS.forEach(col => {
+        const list  = document.getElementById('list-' + col);
+        const items = tasks.filter(t => t.col === col);
+        document.getElementById('count-' + col).textContent = items.length;
+
+        if (items.length === 0) {
+          list.innerHTML = '<div class="empty">Sin tareas</div>';
+          return;
+        }
+
+        list.innerHTML = items.map(t => {
+          const hasPrev = !!PREV[col];
+          const hasNext = !!NEXT[col];
+          return `
+            <div class="card" id="card-${t.id}">
+              <div class="card-text">${t.text}</div>
+              <div class="card-actions">
+                ${hasPrev ? `<button class="btn-move" onclick="move('${t.id}','${PREV[col]}')">← ${LABELS[PREV[col]]}</button>` : ''}
+                ${hasNext ? `<button class="btn-move" onclick="move('${t.id}','${NEXT[col]}')">→ ${LABELS[NEXT[col]]}</button>` : ''}
+                <button class="btn-del" onclick="del('${t.id}')">✕</button>
+              </div>
+            </div>`;
+        }).join('');
+      });
+    }
+
+    function addTask() {
+      const input = document.getElementById('new-task');
+      const text  = input.value.trim();
+      if (!text) return;
+      const tasks = load();
+      tasks.push({ id: Date.now().toString(), text, col: 'todo' });
+      save(tasks);
+      input.value = '';
+      render();
+    }
+
+    function move(id, newCol) {
+      const tasks = load();
+      const t = tasks.find(t => t.id === id);
+      if (t) { t.col = newCol; save(tasks); render(); }
+    }
+
+    function del(id) {
+      save(load().filter(t => t.id !== id));
+      render();
+    }
+
+    document.getElementById('new-task').addEventListener('keydown', e => {
+      if (e.key === 'Enter') addTask();
+    });
+
+    render();
+  </script>
+
+</body>
+</html>
