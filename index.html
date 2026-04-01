@@ -28,7 +28,7 @@
       color: var(--text);
       min-height: 100vh;
       padding: 40px 24px;
-      max-width: 900px;
+      max-width: 960px;
       margin: 0 auto;
     }
 
@@ -50,10 +50,13 @@
       display: flex;
       gap: 8px;
       margin-bottom: 28px;
+      align-items: center;
+      flex-wrap: wrap;
     }
 
-    .add-row input {
+    .add-row input[type="text"] {
       flex: 1;
+      min-width: 160px;
       padding: 11px 16px;
       border: 1.5px solid var(--border);
       border-radius: 8px;
@@ -64,7 +67,36 @@
       outline: none;
       transition: border-color 0.15s;
     }
-    .add-row input:focus { border-color: #A78BFA; }
+    .add-row input[type="text"]:focus { border-color: #A78BFA; }
+
+    .priority-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 12px;
+      white-space: nowrap;
+    }
+    .priority-wrap label {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 500;
+    }
+    .priority-wrap input[type="range"] {
+      width: 90px;
+      accent-color: var(--text);
+      cursor: pointer;
+    }
+    .priority-val {
+      font-family: 'Syne', sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+      min-width: 18px;
+      text-align: center;
+      color: var(--text);
+    }
 
     .add-row button {
       padding: 11px 20px;
@@ -86,8 +118,7 @@
       grid-template-columns: 1fr 1fr 1fr;
       gap: 16px;
     }
-
-    @media (max-width: 600px) {
+    @media (max-width: 620px) {
       .board { grid-template-columns: 1fr; }
     }
 
@@ -98,7 +129,6 @@
       padding: 16px;
       min-height: 280px;
     }
-
     #col-todo { border-top: 3px solid var(--todo-accent); }
     #col-prog { border-top: 3px solid var(--prog-accent); }
     #col-done { border-top: 3px solid var(--done-accent); }
@@ -109,12 +139,7 @@
       gap: 8px;
       margin-bottom: 14px;
     }
-
-    .col-dot {
-      width: 9px; height: 9px;
-      border-radius: 50%;
-      flex-shrink: 0;
-    }
+    .col-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
     #dot-todo { background: var(--todo-accent); }
     #dot-prog { background: var(--prog-accent); }
     #dot-done { background: var(--done-accent); }
@@ -125,7 +150,6 @@
       font-weight: 600;
       letter-spacing: 0.3px;
     }
-
     .col-count {
       margin-left: auto;
       font-size: 11px;
@@ -143,12 +167,36 @@
       font-size: 13px;
       line-height: 1.4;
       animation: fadeIn 0.2s ease;
+      border-left: 3px solid transparent;
     }
-
     @keyframes fadeIn {
       from { opacity: 0; transform: translateY(4px); }
       to   { opacity: 1; transform: translateY(0); }
     }
+
+    .card-top {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    .card-text { flex: 1; color: var(--text); }
+
+    .badge {
+      flex-shrink: 0;
+      font-family: 'Syne', sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      border-radius: 6px;
+      padding: 2px 7px;
+      line-height: 1.6;
+    }
+    .p-low  { background: #F0FDF4; color: #166534; border: 1px solid #BBF7D0; }
+    .p-mid  { background: #FFFBEB; color: #92400E; border: 1px solid #FDE68A; }
+    .p-high { background: #FFF1F2; color: #9F1239; border: 1px solid #FECDD3; }
+
+    .card.bl { border-left-color: #34D399; }
+    .card.bm { border-left-color: #FBBF24; }
+    .card.bh { border-left-color: #FB7185; }
 
     .card-actions {
       display: flex;
@@ -156,7 +204,6 @@
       margin-top: 8px;
       flex-wrap: wrap;
     }
-
     .btn-move {
       font-size: 11px;
       padding: 3px 9px;
@@ -196,10 +243,16 @@
 <body>
 
   <h1>Mis tareas</h1>
-  <p class="subtitle">Los datos se guardan automáticamente en tu navegador.</p>
+  <p class="subtitle">Las tareas más urgentes aparecen primero. Datos guardados en tu navegador.</p>
 
   <div class="add-row">
     <input id="new-task" type="text" placeholder="Nueva tarea..." maxlength="120"/>
+    <div class="priority-wrap">
+      <label for="new-priority">Prioridad</label>
+      <input type="range" id="new-priority" min="1" max="10" value="5"
+             oninput="document.getElementById('pval').textContent = this.value"/>
+      <span class="priority-val" id="pval">5</span>
+    </div>
     <button onclick="addTask()">+ Añadir</button>
   </div>
 
@@ -231,25 +284,28 @@
   </div>
 
   <script>
-    const COLS  = ['todo', 'prog', 'done'];
+    const COLS   = ['todo', 'prog', 'done'];
     const LABELS = { todo: 'Por hacer', prog: 'En progreso', done: 'Hecho' };
     const NEXT   = { todo: 'prog', prog: 'done' };
     const PREV   = { prog: 'todo', done: 'prog' };
 
     function load() {
-      try { return JSON.parse(localStorage.getItem('tasks_v1')) || []; }
+      try { return JSON.parse(localStorage.getItem('tasks_v2')) || []; }
       catch { return []; }
     }
-
     function save(tasks) {
-      localStorage.setItem('tasks_v1', JSON.stringify(tasks));
+      localStorage.setItem('tasks_v2', JSON.stringify(tasks));
     }
+
+    function pClass(p)  { return p >= 8 ? 'p-high' : p >= 4 ? 'p-mid' : 'p-low'; }
+    function bClass(p)  { return p >= 8 ? 'bh'     : p >= 4 ? 'bm'    : 'bl';    }
 
     function render() {
       const tasks = load();
       COLS.forEach(col => {
         const list  = document.getElementById('list-' + col);
-        const items = tasks.filter(t => t.col === col);
+        let items = tasks.filter(t => t.col === col);
+        if (col !== 'done') items = items.slice().sort((a, b) => b.priority - a.priority);
         document.getElementById('count-' + col).textContent = items.length;
 
         if (items.length === 0) {
@@ -258,11 +314,15 @@
         }
 
         list.innerHTML = items.map(t => {
+          const p = t.priority || 5;
           const hasPrev = !!PREV[col];
           const hasNext = !!NEXT[col];
           return `
-            <div class="card" id="card-${t.id}">
-              <div class="card-text">${t.text}</div>
+            <div class="card ${bClass(p)}">
+              <div class="card-top">
+                <span class="card-text">${t.text}</span>
+                <span class="badge ${pClass(p)}">${p}</span>
+              </div>
               <div class="card-actions">
                 ${hasPrev ? `<button class="btn-move" onclick="move('${t.id}','${PREV[col]}')">← ${LABELS[PREV[col]]}</button>` : ''}
                 ${hasNext ? `<button class="btn-move" onclick="move('${t.id}','${NEXT[col]}')">→ ${LABELS[NEXT[col]]}</button>` : ''}
@@ -274,11 +334,12 @@
     }
 
     function addTask() {
-      const input = document.getElementById('new-task');
-      const text  = input.value.trim();
+      const input    = document.getElementById('new-task');
+      const text     = input.value.trim();
       if (!text) return;
-      const tasks = load();
-      tasks.push({ id: Date.now().toString(), text, col: 'todo' });
+      const priority = parseInt(document.getElementById('new-priority').value, 10);
+      const tasks    = load();
+      tasks.push({ id: Date.now().toString(), text, col: 'todo', priority });
       save(tasks);
       input.value = '';
       render();
